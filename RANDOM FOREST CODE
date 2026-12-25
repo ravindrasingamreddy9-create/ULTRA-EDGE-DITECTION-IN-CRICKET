@@ -1,0 +1,38 @@
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
+np.random.seed(42)
+n_samples = 300
+bat = np.column_stack((
+    np.random.normal(8, 1,n_samples),
+    np.random.normal(2, 0.5,n_samples),
+    np.random.normal(7, 1,n_samples)
+))
+pad = np.column_stack((
+    np.random.normal(5, 1, n_samples),
+    np.random.normal(3, 0.5, n_samples),
+    np.random.normal(5, 1, n_samples)
+))
+ground = np.column_stack((
+    np.random.normal(4, 1, n_samples),
+    np.random.normal(4, 0.5, n_samples),
+    np.random.normal(3, 1, n_samples)
+))
+X = np.vstack((bat, pad, ground))
+y = np.array(['Bat']*n_samples + ['Pad']*n_samples + ['Ground']*n_samples)
+df = pd.DataFrame(X, columns=['Sound', 'Duration', 'Vibration'])
+df['Label'] = y
+X_train, X_test, y_train, y_test = train_test_split(
+    df[['Sound', 'Duration', 'Vibration']], df['Label'],
+    test_size=0.2, random_state=42
+)
+model = RandomForestClassifier(n_estimators=100)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+predict=[[4,4,4]]
+print(model.predict(predict))
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
